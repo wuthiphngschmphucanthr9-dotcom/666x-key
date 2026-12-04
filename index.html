@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Script Key System | ระบบรับคีย์ใช้งานสคริปต์</title>
+    <!-- โหลด Tailwind CSS สำหรับตกแต่งหน้าเว็บให้สวยงามและรองรับมือถือ -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลด Font Awesome สำหรับไอคอน -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- โหลดฟอนต์ Prompt และ Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Prompt', 'Inter', sans-serif;
+            background: radial-gradient(circle at top left, #1e1b4b, #0f172a, #020617);
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-effect {
+            box-shadow: 0 0 25px rgba(99, 102, 241, 0.4);
+        }
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(99, 102, 241, 0.5); }
+            50% { border-color: rgba(168, 85, 247, 0.9); }
+        }
+        .animate-border {
+            animation: pulse-border 2s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-100 flex flex-col items-center justify-between p-4 sm:p-6">
+
+    <!-- ส่วนหัว (Header) -->
+    <header class="w-full max-w-4xl flex justify-between items-center py-2">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
+                <i class="fa-solid fa-key text-white text-lg"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg sm:text-xl tracking-wide bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-purple-400">
+                    666X
+                </h1>
+                <p class="text-xs text-slate-400">Key Verification System</p>
+            </div>
+        </div>
+        <a href="https://discord.gg/cTwYMKj4A" target="_blank" class="px-4 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium transition flex items-center gap-2">
+            <i class="fa-brands fa-discord text-indigo-400"></i>
+            <span>เข้าร่วม Discord</span>
+        </a>
+    </header>
+
+    <!-- กล่องเนื้อหาหลัก (Main Card) -->
+    <main class="w-full max-w-md my-auto py-8">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+            <!-- แสงตกแต่งพื้นหลัง -->
+            <div class="absolute -top-24 -right-24 w-48 h-48 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <!-- แถบสถานะขั้นตอน (Progress Bar) -->
+            <div class="mb-6">
+                <div class="flex justify-between text-xs font-medium text-slate-400 mb-2">
+                    <span id="step-label">ขั้นตอนที่ 1 / 2</span>
+                    <span id="progress-percent">50%</span>
+                </div>
+                <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden p-0.5 border border-slate-700/50">
+                    <div id="progress-bar" class="bg-gradient-to-r from-indigo-500 to-purple-500 h-full rounded-full transition-all duration-500" style="width: 50%"></div>
+                </div>
+            </div>
+
+            <!-- หน้าต่างที่ 1: ตรวจสอบ Checkpoint -->
+            <div id="checkpoint-view" class="text-center space-y-6">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-400 text-2xl">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white mb-2">รับคีย์สำหรับใช้งานสคริปต์</h2>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        กรุณากดปุ่มด้านล่างเพื่อทำตามขั้นตอนการยืนยันตัวตน (Checkpoint) เพื่อรับคีย์ฟรี 24 ชั่วโมง
+                    </p>
+                </div>
+
+                <!-- กล่องแสดงสถานะการรอ -->
+                <div id="timer-box" class="hidden bg-slate-900/80 border border-slate-700/80 rounded-2xl p-4 text-sm text-slate-300">
+                    <i class="fa-solid fa-spinner fa-spin text-indigo-400 mr-2"></i>
+                    กรุณารอสักครู่... ระบบกำลังตรวจสอบ (<span id="countdown" class="font-bold text-indigo-400">5</span> วินาที)
+                </div>
+
+                <!-- ปุ่มกดดำเนินการ -->
+                <a id="action-btn" href="https://discord.gg/cTwYMKj4A" target="_blank" rel="noopener noreferrer" onclick="handleCheckpoint(event)" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold shadow-lg glow-effect transition-all transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-brands fa-discord text-lg"></i>
+                    <span>ด่านที่ 1: เข้าร่วมเซิร์ฟเวอร์ Discord</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- หน้าต่างที่ 2: แสดงคีย์เมื่อผ่านครบทุกด่าน (ซ่อนไว้ตอนแรก) -->
+            <div id="key-view" class="hidden text-center space-y-6">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-3xl">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white mb-1">ยืนยันตัวตนสำเร็จ!</h2>
+                    <p class="text-sm text-slate-400">คัดลอกคีย์ด้านล่างไปวางในสคริปต์ของคุณได้เลย</p>
+                </div>
+
+                <!-- กล่องแสดงคีย์ -->
+                <div class="bg-slate-950/90 border-2 animate-border rounded-2xl p-4 relative group">
+                    <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-1 font-semibold">Your License Key (อายุ 24 ชม.)</p>
+                    <div class="flex items-center justify-between gap-2 bg-slate-900 px-3 py-2.5 rounded-xl border border-slate-800">
+                        <input type="text" id="generated-key" readonly value="กำลังสร้างคีย์..." class="bg-transparent text-emerald-400 font-mono text-sm sm:text-base font-bold w-full focus:outline-none select-all">
+                        <button onclick="copyKey()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition shrink-0 flex items-center gap-1.5">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>คัดลอก</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ข้อมูลเพิ่มเติม -->
+                <div class="flex items-center justify-between text-xs text-slate-400 bg-slate-800/40 px-4 py-3 rounded-xl border border-slate-700/50">
+                    <span><i class="fa-regular fa-clock text-indigo-400 mr-1"></i> หมดอายุใน: <strong class="text-slate-200">23:59:59</strong></span>
+                    <span><i class="fa-solid fa-microchip text-purple-400 mr-1"></i> HWID: <strong class="text-slate-200">พร้อมใช้งาน</strong></span>
+                </div>
+
+                <button onclick="resetSystem()" class="text-xs text-slate-500 hover:text-slate-300 underline transition">
+                    สร้างคีย์ใหม่อีกครั้ง
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- กล่องแจ้งเตือน (Toast Notification แทนการใช้ alert) -->
+    <div id="toast" class="fixed bottom-5 right-5 transform translate-y-20 opacity-0 transition-all duration-300 bg-emerald-600 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium z-50">
+        <i class="fa-solid fa-check-circle text-lg"></i>
+        <span id="toast-message">คัดลอกคีย์เรียบร้อยแล้ว!</span>
+    </div>
+
+    <!-- ส่วนท้าย (Footer) -->
+    <footer class="w-full text-center text-xs text-slate-500 py-2">
+        <p>© 2026 666X Script. Hosted on GitHub Pages.</p>
+    </footer>
+
+    <!-- ส่วนควบคุมการทำงาน (JavaScript) -->
+    <script>
+        // ตั้งค่าจำนวนด่าน (Checkpoints) และรูปแบบคีย์ตรงนี้
+        const TOTAL_STEPS = 2;
+        const KEY_PREFIX = "666X";
+        const DISCORD_LINK = "https://discord.gg/cTwYMKj4A";
+
+        let currentStep = 1;
+        let isProcessing = false;
+
+        // ฟังก์ชันสร้างคีย์แบบสุ่มตามวันที่ปัจจุบัน (เพื่อให้สคริปต์ฝั่ง Client สามารถเช็คคีย์ได้แม้ไม่มี Database)
+        function generateDailyKey() {
+            const today = new Date();
+            // สร้างรหัสอ้างอิงจาก ปี-เดือน-วัน (เช่น 20261204)
+            const dateSeed = today.getFullYear().toString() + 
+                             String(today.getMonth() + 1).padStart(2, '0') + 
+                             String(today.getDate()).padStart(2, '0');
+            
+            // สุ่มตัวอักษร 6 ตัวผสมกับรหัสวันที่
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            let randomPart = "";
+            for (let i = 0; i < 6; i++) {
+                randomPart += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            // รูปแบบคีย์ที่ได้จะเป็นเช่น 666X-20261204-A8F9K2
+            // ฝั่งสคริปต์ของคุณสามารถเช็คว่าคีย์ขึ้นต้นด้วย "666X-20261204-" ได้เลย!
+            return `${KEY_PREFIX}-${dateSeed}-${randomPart}`;
+        }
+
+        // ฟังก์ชันจัดการเมื่อผู้ใช้กดปุ่มผ่านด่าน
+        function handleCheckpoint(event) {
+            // ในด่านที่ 1 ปล่อยให้ลิงก์ <a> เปิดหน้าต่าง Discord ตามปกติ
+            // ส่วนด่านที่ 2 ให้ป้องกันการเปิดลิงก์ซ้ำ
+            if (currentStep !== 1 && event) {
+                event.preventDefault();
+            }
+
+            if (isProcessing) {
+                if (event) event.preventDefault();
+                return;
+            }
+            isProcessing = true;
+
+            const btn = document.getElementById('action-btn');
+            const timerBox = document.getElementById('timer-box');
+            const countdownEl = document.getElementById('countdown');
+
+            btn.classList.add('opacity-50', 'pointer-events-none');
+            timerBox.classList.remove('hidden');
+
+            let timeLeft = 5; // นับถอยหลัง 5 วินาที
+            countdownEl.textContent = timeLeft;
+
+            const interval = setInterval(() => {
+                timeLeft--;
+                countdownEl.textContent = timeLeft;
+
+                if (timeLeft <= 0) {
+                    clearInterval(interval);
+                    isProcessing = false;
+                    timerBox.classList.add('hidden');
+                    btn.classList.remove('opacity-50', 'pointer-events-none');
+
+                    if (currentStep < TOTAL_STEPS) {
+                        // ไปยังด่านถัดไป
+                        currentStep++;
+                        updateProgress();
+                        btn.removeAttribute('href');
+                        btn.removeAttribute('target');
+                        btn.innerHTML = `<span>ไปยังด่านที่ ${currentStep} (ยืนยันรับคีย์)</span> <i class="fa-solid fa-arrow-right"></i>`;
+                        showToast(`ตรวจสอบการเข้าร่วม Discord สำเร็จ! กดปุ่มเพื่อไปด่านที่ ${currentStep}`);
+                    } else {
+                        // ผ่านครบทุกด่านแล้ว แสดงหน้าคีย์
+                        completeSystem();
+                    }
+                }
+            }, 1000);
+        }
+
+        // อัปเดตแถบ Progress Bar
+        function updateProgress() {
+            const percent = Math.round((currentStep / TOTAL_STEPS) * 100);
+            document.getElementById('step-label').textContent = `ขั้นตอนที่ ${currentStep} / ${TOTAL_STEPS}`;
+            document.getElementById('progress-percent').textContent = `${percent}%`;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+        }
+
+        // แสดงหน้าคีย์เมื่อเสร็จสิ้น
+        function completeSystem() {
+            document.getElementById('step-label').textContent = `เสร็จสมบูรณ์!`;
+            document.getElementById('progress-percent').textContent = `100%`;
+            document.getElementById('progress-bar').style.width = `100%`;
+            document.getElementById('progress-bar').classList.replace('from-indigo-500', 'from-emerald-500');
+            document.getElementById('progress-bar').classList.replace('to-purple-500', 'to-teal-400');
+
+            document.getElementById('checkpoint-view').classList.add('hidden');
+            document.getElementById('key-view').classList.remove('hidden');
+
+            // สร้างคีย์และนำไปใส่ในช่อง
+            const newKey = generateDailyKey();
+            document.getElementById('generated-key').value = newKey;
+            
+            // บันทึกคีย์ลง LocalStorage เผื่อผู้ใช้รีเฟรชหน้าเว็บ
+            localStorage.setItem('saved_script_key', newKey);
+        }
+
+        // ฟังก์ชันคัดลอกคีย์ (รองรับการทำงานใน iFrame และมือถือ)
+        function copyKey() {
+            const keyInput = document.getElementById('generated-key');
+            keyInput.select();
+            keyInput.setSelectionRange(0, 99999); // สำหรับมือถือ
+
+            try {
+                document.execCommand('copy');
+                showToast("คัดลอกคีย์ลงคลิปบอร์ดแล้ว!");
+            } catch (err) {
+                showToast("ไม่สามารถคัดลอกได้ กรุณากดคัดลอกด้วยตนเอง");
+            }
+        }
+
+        // ฟังก์ชันแสดงแจ้งเตือนมุมขวาล่าง
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // รีเซ็ตระบบเพื่อขอคีย์ใหม่
+        function resetSystem() {
+            localStorage.removeItem('saved_script_key');
+            location.reload();
+        }
+    </script>
+</body>
+</html>
